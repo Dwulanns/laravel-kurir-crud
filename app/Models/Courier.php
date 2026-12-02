@@ -52,18 +52,27 @@ class Courier extends Model
         });
     }
 
+    public static function parseLevels(array|string|null $levels): array
+    {
+        if (blank($levels)) {
+            return [];
+        }
+
+        $rawLevels = is_array($levels) ? $levels : explode(',', $levels);
+
+        return array_values(array_map(
+            'intval',
+            array_filter(array_map('trim', $rawLevels), 'is_numeric')
+        ));
+    }
+
     public function scopeFilterByLevels(Builder $query, array|string|null $levels): Builder
     {
         if (blank($levels)) {
             return $query;
         }
 
-        $rawLevels = is_array($levels) ? $levels : explode(',', $levels);
-
-        $parsedLevels = array_values(array_map(
-            'intval',
-            array_filter(array_map('trim', $rawLevels), 'is_numeric')
-        ));
+        $parsedLevels = self::parseLevels($levels);
 
         if ($parsedLevels === []) {
             return $query->whereRaw('1 = 0');
